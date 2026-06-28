@@ -1,0 +1,125 @@
+@startuml
+title 固定資産税シミュレーター 初期実装ER図
+
+hide circle
+skinparam linetype ortho
+
+entity "users" as users {
+  * user_id : INTEGER <<PK>>
+  --
+  user_name : TEXT
+  email : TEXT
+  password_hash : TEXT
+  role : TEXT
+  note : TEXT
+}
+
+entity "taxpayers" as taxpayers {
+  * taxpayer_id : INTEGER <<PK>>
+  --
+  taxpayer_name : TEXT
+  taxpayer_type : TEXT
+  address : TEXT
+  note : TEXT
+}
+
+entity "tax_settings" as tax_settings {
+  * tax_setting_id : INTEGER <<PK>>
+  --
+  municipality_name : TEXT
+  fiscal_year : INTEGER
+  fixed_asset_tax_rate : REAL
+  city_planning_tax_rate : REAL
+  land_exemption_point : INTEGER
+  house_exemption_point : INTEGER
+  depreciable_exemption_point : INTEGER
+  tax_base_rounding_unit : INTEGER
+  tax_amount_rounding_unit : INTEGER
+  small_residential_fixed_rate : REAL
+  small_residential_city_rate : REAL
+  general_residential_fixed_rate : REAL
+  general_residential_city_rate : REAL
+  depreciable_minimum_rate : REAL
+  note : TEXT
+}
+
+entity "assets" as assets {
+  * asset_id : INTEGER <<PK>>
+  --
+  taxpayer_id : INTEGER <<FK>>
+  asset_type : TEXT
+  asset_name : TEXT
+  location : TEXT
+  assessed_value : INTEGER
+  note : TEXT
+}
+
+entity "land_details" as land_details {
+  * asset_id : INTEGER <<PK, FK>>
+  --
+  area_sqm : REAL
+  is_residential_land : INTEGER
+  housing_unit_count : INTEGER
+  is_city_planning_tax_target : INTEGER
+}
+
+entity "house_details" as house_details {
+  * asset_id : INTEGER <<PK, FK>>
+  --
+  house_usage : TEXT
+  floor_area_sqm : REAL
+  built_year : INTEGER
+  is_city_planning_tax_target : INTEGER
+}
+
+entity "depreciable_details" as depreciable_details {
+  * asset_id : INTEGER <<PK, FK>>
+  --
+  asset_category : TEXT
+  note : TEXT
+}
+
+taxpayers ||--o{ assets : "has"
+
+assets ||--o| land_details : "Land"
+assets ||--o| house_details : "House"
+assets ||--o| depreciable_details : "Depreciable"
+
+note right of users
+  role:
+  - Admin
+  - Staff
+  - Viewer
+end note
+
+note right of assets
+  asset_type:
+  - Land
+  - House
+  - Depreciable
+
+  assessed_value:
+  初期実装では評価額を直接入力
+end note
+
+note right of tax_settings
+  初期実装では原則1件のみ使用。
+  履歴管理・年度別管理は後で拡張。
+end note
+
+note bottom of land_details
+  土地専用項目。
+  住宅用地特例の計算に使用。
+end note
+
+note bottom of house_details
+  家屋専用項目。
+  初期実装では評価額 = 課税標準額。
+end note
+
+note bottom of depreciable_details
+  償却資産専用項目。
+  初期実装では評価額算出は行わない。
+end note
+
+@enduml
